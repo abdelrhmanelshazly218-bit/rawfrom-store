@@ -1,0 +1,48 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', Arial, sans-serif;
+  --font-display: 'Barlow Condensed', Impact, sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --color-ink: #101010;
+  --color-surface: #191919;
+  --color-card: #222222;
+  --color-paper: #f4f2ed;
+  --color-silver: #929292;
+  --color-accent: #d8d6ce;
+  --animate-enter: enter .38s ease-out both;
+  --animate-drawer: drawer .32s ease-out both;
+}
+
+@keyframes enter { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes drawer { from { opacity: .4; transform: translateX(1.5rem); } to { opacity: 1; transform: translateX(0); } }
+@keyframes editorial-reveal { from { opacity: .65; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  :where(a, button, input, select, summary):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+}
+
+.figma-custom-code-fragment {
+  display: contents;
+}
+
+.figma-bypass-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 2147483647;
+  transform: translateY(-150%);
+  border-radius: 6px;
+  background: #111827;
+  color: #fff;
+  padding: 8px 12px;
+  font: 600 14px/1.2 system-ui, sans-serif;
+  text-decoration: none;
+}
+
+.figma-bypass-link:focus {
+  transform: translateY(0);
+}

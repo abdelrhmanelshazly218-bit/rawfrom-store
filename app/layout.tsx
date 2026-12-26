@@ -9,14 +9,15 @@ import {
 import "./styles.css"
 
 const defaultTitle = "RAWFORM®️ — Not Made to Fit In"
-const title = makeSiteSettings.title ?? defaultTitle
-const description =
-  makeSiteSettings.description ??
-  "RAWFORM®️ luxury streetwear. Explore Drop 01: The First Form."
-const favicon = makeSiteSettings.icons?.icon ?? "/favicon.svg"
-const socialImage = makeSiteSettings.openGraph?.image
-
 const siteSettingsAny = makeSiteSettings as Record<string, any>
+
+const title = siteSettingsAny?.title ?? defaultTitle
+const description =
+  siteSettingsAny?.description ??
+  "RAWFORM®️ luxury streetwear. Explore Drop 01: The First Form."
+const favicon = siteSettingsAny?.icons?.icon ?? "/favicon.svg"
+const socialImage = siteSettingsAny?.openGraph?.image
+
 const googleAnalyticsId = sanitizeHtmlAttribute(
   siteSettingsAny?.analytics?.googleAnalyticsId ??
     siteSettingsAny?.googleAnalyticsId,

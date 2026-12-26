@@ -8,16 +8,20 @@ import {
 } from "@/lib/make-site-settings"
 import "./styles.css"
 
-const defaultTitle = "RAWFORM® — Not Made to Fit In"
+const defaultTitle = "RAWFORM®️ — Not Made to Fit In"
 const title = makeSiteSettings.title ?? defaultTitle
 const description =
   makeSiteSettings.description ??
-  "RAWFORM® luxury streetwear. Explore Drop 01: The First Form."
+  "RAWFORM®️ luxury streetwear. Explore Drop 01: The First Form."
 const favicon = makeSiteSettings.icons?.icon ?? "/favicon.svg"
 const socialImage = makeSiteSettings.openGraph?.image
+
+const siteSettingsAny = makeSiteSettings as Record<string, any>
 const googleAnalyticsId = sanitizeHtmlAttribute(
-  makeSiteSettings.analytics?.googleAnalyticsId,
+  siteSettingsAny?.analytics?.googleAnalyticsId ??
+    siteSettingsAny?.googleAnalyticsId,
 )
+const robotsIndex = siteSettingsAny?.robots?.index
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -26,7 +30,7 @@ export const metadata: Metadata = {
   title,
   description,
   robots:
-    makeSiteSettings.robots?.index === false
+    robotsIndex === false
       ? { follow: false, index: false }
       : undefined,
   icons: favicon ? { icon: favicon } : undefined,
@@ -48,18 +52,49 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  const language = sanitizeHtmlAttribute(makeSiteSettings.language) || "en"
-  const addBypassLinks = makeSiteSettings.accessibility?.addBypassLinks === true
-  const customScripts = makeSiteSettings.customScripts
+  const language = sanitizeHtmlAttribute(siteSettingsAny?.language) || "en"
+  const addBypassLinks =
+    siteSettingsAny?.accessibility?.addBypassLinks === true
+  const customScripts = siteSettingsAny?.customScripts
+
+  let headStartNode: React.ReactNode = null
+  let headEndNode: React.ReactNode = null
+
+  try {
+    const headRenderer = renderHeadCustomCode as (...args: any[]) => any
+    headStartNode =
+      headRenderer.length === 0
+        ? headRenderer()
+        : headRenderer(customScripts?.headStart, "head-start")
+    headEndNode =
+      headRenderer.length === 0
+        ? headRenderer()
+        : headRenderer(customScripts?.headEnd, "head-end")
+  } catch {
+    headStartNode = null
+    headEndNode = null
+  }
+
+  const BodyCustomCodeAny = BodyCustomCode as React.ComponentType<any>
 
   return (
     <html lang={language}>
       <head>
-        {renderHeadCustomCode(customScripts?.headStart, "head-start")}
-        {renderHeadCustomCode(customScripts?.headEnd, "head-end")}
+        {typeof headStartNode === "string" ? (
+          <meta name="x-head-start" content={headStartNode} />
+        ) : (
+          headStartNode
+        )}
+        {typeof headEndNode === "string" ? (
+          <meta name="x-head-end" content={headEndNode} />
+        ) : (
+          headEndNode
+        )}
       </head>
       <body className="min-h-screen bg-ink text-paper antialiased">
-        <BodyCustomCode html={customScripts?.bodyStart} />
+        {customScripts?.bodyStart ? (
+          <BodyCustomCodeAny html={customScripts.bodyStart} />
+        ) : null}
         {addBypassLinks && (
           <a className="figma-bypass-link" href="#root">
             Skip to content
@@ -84,7 +119,9 @@ gtag('config', ${JSON.stringify(googleAnalyticsId)});
             </Script>
           </>
         )}
-        <BodyCustomCode html={customScripts?.bodyEnd} />
+        {customScripts?.bodyEnd ? (
+          <BodyCustomCodeAny html={customScripts.bodyEnd} />
+        ) : null}
       </body>
     </html>
   )
